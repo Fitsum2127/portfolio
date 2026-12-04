@@ -1,79 +1,86 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { FiSend } from "react-icons/fi";
+import { FaPaperPlane } from "react-icons/fa";
 import api from "../api";
-import SectionTitle from "./SectionTitle";
 import ContactIllustration from "./ContactIllustration";
 
 const empty = { name: "", email: "", subject: "", message: "" };
 
 export default function Contact() {
   const [form, setForm] = useState(empty);
-  const [status, setStatus] = useState({ type: "", text: "" });
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState(""); // "", "sending", "ok", "error"
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const submit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setStatus({ type: "", text: "" });
+    setStatus("sending");
     try {
       await api.post("/api/contact", form);
-      setStatus({ type: "ok", text: "Message sent. Thank you, I will reply soon!" });
       setForm(empty);
-    } catch (err) {
-      setStatus({ type: "err", text: err.response?.data?.error || "Could not send. Try again." });
-    } finally {
-      setLoading(false);
+      setStatus("ok");
+    } catch {
+      setStatus("error");
     }
   };
 
-  const input =
-    "w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-sm text-white placeholder-white/60 outline-none backdrop-blur-sm focus:border-primary focus:bg-white/15 focus:shadow-[0_0_18px_rgb(var(--primary)/0.45)] transition";
+  const field =
+  "w-full rounded-xl border border-white/10 bg-[#7c4dff]/25 px-5 py-4 text-white placeholder-white/60 outline-none transition focus:border-primary focus:bg-[#7c4dff]/35";
 
   return (
-    <section id="contact" className="py-28 px-5">
-      <SectionTitle title="This is my Contact" />
+     <section id="contact" className="contact-bg relative overflow-hidden px-5 py-24 md:px-8">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 rounded-[2rem] border border-white/15 bg-gradient-to-br from-[#4b1d8f]/50 to-[#101050]/70 p-6 md:p-12 lg:grid-cols-2">
+        {/* FORM */}
+        <motion.form
+          onSubmit={submit}
+          className="relative order-2 lg:order-1"
+          initial={{ opacity: 0, x: -40 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute left-10 top-16 h-64 w-64 rounded-full bg-gradient-to-br from-hot/70 via-secondary/60 to-primary/40 blur-3xl"
+            animate={{ x: [0, 40, -10, 0], y: [0, 30, 60, 0], scale: [1, 1.15, 0.95, 1] }}
+            transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+          />
 
-      <motion.div
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="relative max-w-6xl mx-auto rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-sm p-8 md:p-14 overflow-hidden"
-      >
-        {/* glowing orb behind the form */}
-        <motion.div
-          className="absolute left-[3%] top-[22%] w-80 h-80 rounded-full bg-gradient-to-br from-hot via-secondary to-primary blur-2xl opacity-70 pointer-events-none"
-          animate={{ scale: [1, 1.12, 1], x: [0, 24, 0], y: [0, -16, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        />
+          <h2 className="relative mb-8 font-heading text-5xl font-black text-white md:text-6xl">Hire Me</h2>
 
-        <div className="relative grid md:grid-cols-2 gap-12 items-center">
-          <form onSubmit={submit} className="space-y-4 max-w-md w-full">
-            <h3 className="font-heading text-4xl md:text-5xl mb-6">Hire Me</h3>
-            <input className={input} name="name" placeholder="Your Name" value={form.name} onChange={change} required />
-            <input className={input} type="email" name="email" placeholder="Email" value={form.email} onChange={change} required />
-            <input className={input} name="subject" placeholder="Write subject" value={form.subject} onChange={change} />
-            <textarea className={input} rows="5" name="message" placeholder="Write your message" value={form.message} onChange={change} required />
+          <div className="relative space-y-4">
+            <input className={field} name="name" value={form.name} onChange={change} placeholder="Your Name" required />
+            <input className={field} type="email" name="email" value={form.email} onChange={change} placeholder="Email" required />
+            <input className={field} name="subject" value={form.subject} onChange={change} placeholder="Write subject" />
+            <textarea
+              className={`${field} h-40 resize-none`}
+              name="message"
+              value={form.message}
+              onChange={change}
+              placeholder="Write your message"
+              required
+            />
 
-            <button
-              disabled={loading}
-              className="inline-flex items-center gap-3 px-8 py-3 rounded-lg font-semibold text-white bg-gradient-to-r from-hot to-secondary shadow-[0_0_22px_rgb(var(--hot)/0.6)] hover:shadow-[0_0_38px_rgb(var(--hot))] hover:-translate-y-0.5 transition disabled:opacity-50"
-            >
-              {loading ? "Sending..." : "Submit"} <FiSend />
+            <button type="submit" disabled={status === "sending"} className="btn-neon inline-flex items-center gap-3 disabled:opacity-60">
+              {status === "sending" ? "Sending..." : "Submit"} <FaPaperPlane />
             </button>
 
-            {status.text && (
-              <p className={status.type === "ok" ? "text-accent text-sm" : "text-red-400 text-sm"}>{status.text}</p>
-            )}
-          </form>
-
-          <div className="flex justify-center">
-            <ContactIllustration />
+            {status === "ok" && <p className="text-accent">Thank you! Your message was sent.</p>}
+            {status === "error" && <p className="text-hot">Could not send. Please try again.</p>}
           </div>
-        </div>
-      </motion.div>
+        </motion.form>
+
+        {/* ILLUSTRATION */}
+        <motion.div
+          className="order-1 flex justify-center lg:order-2"
+          initial={{ opacity: 0, x: 40 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          <ContactIllustration />
+        </motion.div>
+      </div>
     </section>
   );
 }

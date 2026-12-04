@@ -7,7 +7,7 @@ import Skills from "../components/Skills";
 import Projects from "../components/Projects";
 import Services from "../components/Services";
 import Contact from "../components/Contact";
-import Footer from "../components/Footer";
+
 
 export default function Home() {
   const [data, setData] = useState({ ...fallback, settings: {} });
@@ -48,7 +48,7 @@ export default function Home() {
       <Projects projects={data.projects} />
       <Services services={data.services} />
       <Contact settings={data.settings} />
-      <Footer settings={data.settings} />
+
     </div>
   );
 }
