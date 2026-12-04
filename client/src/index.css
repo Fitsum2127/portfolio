@@ -1,0 +1,80 @@
+@import url("https://fonts.googleapis.com/css2?family=Righteous&family=Outfit:wght@600;700;800&family=Orbitron:wght@600;800&family=Poppins:wght@300;400;500;600&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== COLORS (R G B) ===== */
+:root {
+  --bg: 8 11 30;
+  --primary: 34 211 238;   /* cyan */
+  --secondary: 124 92 255; /* violet */
+  --accent: 163 230 53;    /* lime */
+  --hot: 244 114 182;      /* pink */
+}
+
+/* ===== VIDEO THEME (purple) - uncomment this and delete the block above =====
+:root {
+  --bg: 10 6 34;
+  --primary: 168 85 247;
+  --secondary: 59 52 255;
+  --accent: 74 222 128;
+  --hot: 236 72 153;
+}
+*/
+
+html { scroll-behavior: smooth; }
+
+body {
+  @apply font-body text-white bg-bg;
+  background-image:
+    radial-gradient(ellipse at 100% 100%, rgb(var(--secondary) / 0.28), transparent 55%),
+    radial-gradient(ellipse at 0% 0%, rgb(var(--primary) / 0.12), transparent 50%),
+    linear-gradient(rgb(var(--primary) / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--primary) / 0.07) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  background-attachment: fixed;
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/[0.07] backdrop-blur-md border border-white/15 rounded-2xl;
+  }
+  .btn-neon {
+    @apply font-neon tracking-[0.35em] uppercase text-primary border-2 border-primary px-8 py-3 rounded-lg
+           shadow-[0_0_14px_rgb(var(--primary)/0.6),inset_0_0_10px_rgb(var(--primary)/0.3)]
+           transition duration-300 hover:bg-primary hover:text-bg hover:shadow-[0_0_30px_rgb(var(--primary))];
+  }
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary via-accent to-hot bg-[length:200%_auto] animate-gradient bg-clip-text text-transparent;
+  }
+  /* colour that floods a card under the mouse */
+  .spot {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(var(--primary) / 0.6),
+      rgb(var(--primary) / 0.2) 45%,
+      transparent 75%
+    );
+  }
+  .group:hover .spot { opacity: 1; }
+}
+
+/* name colour cycle: a new colour every 1 second (4 colours = 4 seconds) */
+@keyframes nameColors {
+  0%, 20%   { color: rgb(var(--primary)); }
+  25%, 45%  { color: rgb(var(--accent)); }
+  50%, 70%  { color: rgb(var(--hot)); }
+  75%, 95%  { color: rgb(var(--secondary)); }
+  100%      { color: rgb(var(--primary)); }
+}
+
+.name-cycle {
+  animation: nameColors 4s ease-in-out infinite;
+}
