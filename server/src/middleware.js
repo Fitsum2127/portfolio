@@ -1,30 +1,41 @@
 import jwt from "jsonwebtoken";
 import multer from "multer";
 import path from "path";
-import fs from "fs";
 import { fileURLToPath } from "url";
+import { saveImage } from "./cloudinary.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const uploadsDir = path.join(__dirname, "../uploads");
-fs.mkdirSync(uploadsDir, { recursive: true });
+// kept only so older code that imports it does not break
+export const uploadsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../uploads");
 
 export function auth(req, res, next) {
   const h = req.headers.authorization || "";
   const token = h.startsWith("Bearer ") ? h.slice(7) : null;
+  if (!token) return res.status(401).json({ message: "Unauthorized" });
   try {
     req.admin = jwt.verify(token, process.env.JWT_SECRET);
     next();
   } catch {
-    res.status(401).json({ error: "Unauthorized" });
+    res.status(401).json({ message: "Invalid token" });
   }
 }
 
-export const upload = multer({
-  storage: multer.diskStorage({
-    destination: uploadsDir,
-    filename: (req, file, cb) =>
-      cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}${path.extname(file.originalname).toLowerCase()}`),
-  }),
+const mem = multer({
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => cb(null, /^image\//.test(file.mimetype)),
+  fileFilter: (req, file, cb) =>
+    file.mimetype.startsWith("image/") ? cb(null, true) : cb(new Error("Only image files are allowed")),
 });
+
+// after multer reads the file, send it to Cloudinary and put the final URL in req.file.url
+async function toCloud(req, res, next) {
+  try {
+    if (req.file) req.file.url = await saveImage(req.file, "portfolio");
+    next();
+  } catch (e) {
+    next(e);
+  }
+}
+
+export const upload = {
+  single: (field) => [mem.single(field), toCloud],
+};

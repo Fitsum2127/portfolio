@@ -1,8 +1,7 @@
 import { Router } from "express";
 import pool, { getSettings } from "./db.js";
-import fs from "fs";
-import path from "path";
-import { upload, uploadsDir } from "./middleware.js";
+import { upload } from "./middleware.js";
+import { deleteImage } from "./cloudinary.js";
 
 const router = Router();
 
@@ -27,7 +26,7 @@ function crud(table, fields, withImage = false) {
       const vals = fields.map((f) => val(f, req.body[f]));
       if (withImage && req.file) {
         cols.push("image");
-        vals.push("/uploads/" + req.file.filename);
+        vals.push(req.file.url);
       }
       const [result] = await pool.execute(
         `INSERT INTO ${table} (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`,
@@ -43,15 +42,19 @@ function crud(table, fields, withImage = false) {
     try {
       const cols = fields.filter((f) => req.body[f] !== undefined);
       const vals = cols.map((f) => val(f, req.body[f]));
+      let oldImage = "";
       if (withImage && req.file) {
+        const [rows] = await pool.execute(`SELECT image FROM ${table} WHERE id = ?`, [req.params.id]);
+        oldImage = rows[0]?.image || "";
         cols.push("image");
-        vals.push("/uploads/" + req.file.filename);
+        vals.push(req.file.url);
       }
       if (!cols.length) return res.json({ ok: true });
       await pool.execute(
         `UPDATE ${table} SET ${cols.map((c) => `${c} = ?`).join(",")} WHERE id = ?`,
         [...vals, req.params.id]
       );
+      if (oldImage) deleteImage(oldImage);
       res.json({ ok: true });
     } catch (e) {
       next(e);
@@ -60,7 +63,13 @@ function crud(table, fields, withImage = false) {
 
   r.delete("/:id", async (req, res, next) => {
     try {
+      let oldImage = "";
+      if (withImage) {
+        const [rows] = await pool.execute(`SELECT image FROM ${table} WHERE id = ?`, [req.params.id]);
+        oldImage = rows[0]?.image || "";
+      }
       await pool.execute(`DELETE FROM ${table} WHERE id = ?`, [req.params.id]);
+      if (oldImage) deleteImage(oldImage);
       res.json({ ok: true });
     } catch (e) {
       next(e);
@@ -103,30 +112,29 @@ router.put("/settings", async (req, res, next) => {
   }
 });
 
+// hero image
 router.post("/settings/hero-image", upload.single("image"), async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ error: "Please choose an image file" });
-    const path = "/uploads/" + req.file.filename;
-    await saveSetting("hero_image", path);
-    res.json({ hero_image: path });
+    const old = (await getSettings()).hero_image;
+    const url = req.file.url;
+    await saveSetting("hero_image", url);
+    deleteImage(old);
+    res.json({ hero_image: url });
   } catch (e) {
     next(e);
   }
 });
-// site icon (favicon): add / change / delete
-function removeFile(webPath) {
-  if (!webPath || !webPath.startsWith("/uploads/")) return;
-  fs.unlink(path.join(uploadsDir, path.basename(webPath)), () => {});
-}
 
+// site icon (favicon): add / change / delete
 router.post("/settings/favicon", upload.single("image"), async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ error: "Please choose an image file" });
     const old = (await getSettings()).favicon;
-    const p = "/uploads/" + req.file.filename;
-    await saveSetting("favicon", p);
-    removeFile(old);
-    res.json({ favicon: p });
+    const url = req.file.url;
+    await saveSetting("favicon", url);
+    deleteImage(old);
+    res.json({ favicon: url });
   } catch (e) {
     next(e);
   }
@@ -136,12 +144,13 @@ router.delete("/settings/favicon", async (req, res, next) => {
   try {
     const old = (await getSettings()).favicon;
     await saveSetting("favicon", "");
-    removeFile(old);
+    deleteImage(old);
     res.json({ ok: true });
   } catch (e) {
     next(e);
   }
 });
+
 // messages inbox
 router.get("/messages", async (req, res, next) => {
   try {
