@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { FaPaperPlane } from "react-icons/fa";
 import api from "../api";
 import ContactIllustration from "./ContactIllustration";
 
@@ -25,30 +24,31 @@ export default function Contact() {
   };
 
   const field =
-  "w-full rounded-xl border border-white/10 bg-[#7c4dff]/25 px-5 py-4 text-white placeholder-white/60 outline-none transition focus:border-primary focus:bg-[#7c4dff]/35";
+    "w-full rounded-xl border border-white/10 bg-white/10 px-5 py-4 text-white placeholder-white/60 outline-none backdrop-blur-sm transition focus:border-white/40 focus:bg-white/15";
 
   return (
-     <section id="contact" className="contact-bg relative overflow-hidden px-5 py-24 md:px-8">
-      <div className="relative mx-auto grid max-w-6xl items-center gap-10 rounded-[2rem] border border-white/15 bg-gradient-to-br from-[#4b1d8f]/50 to-[#101050]/70 p-6 md:p-12 lg:grid-cols-2">
-        {/* FORM */}
+    <section id="contact" className="contact-bg relative overflow-hidden px-5 py-24 md:px-8">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 rounded-[2rem] border border-white/10 bg-white/[0.03] p-4 md:p-8 lg:grid-cols-2">
+        {/* FORM PANEL */}
         <motion.form
           onSubmit={submit}
-          className="relative order-2 lg:order-1"
+          className="relative order-2 overflow-hidden rounded-3xl border border-white/10 bg-[#0a0a2c]/85 p-6 md:p-10 lg:order-1"
           initial={{ opacity: 0, x: -40 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
+          {/* bright moving glow behind the fields */}
           <motion.div
             aria-hidden
-            className="pointer-events-none absolute left-10 top-16 h-64 w-64 rounded-full bg-gradient-to-br from-hot/70 via-secondary/60 to-primary/40 blur-3xl"
-            animate={{ x: [0, 40, -10, 0], y: [0, 30, 60, 0], scale: [1, 1.15, 0.95, 1] }}
+            className="pointer-events-none absolute left-[18%] top-[22%] h-72 w-72 rounded-full bg-gradient-to-br from-[#ff2d87] via-[#a21cf0] to-[#2f3cff] opacity-90 blur-2xl md:h-[26rem] md:w-[26rem]"
+            animate={{ x: [0, 50, -10, 0], y: [0, 30, 70, 0], scale: [1, 1.12, 0.95, 1], rotate: [0, 25, -10, 0] }}
             transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
           />
 
-          <h2 className="relative mb-8 font-heading text-5xl font-black text-white md:text-6xl">Hire Me</h2>
+          <h2 className="relative z-10 mb-8 font-heading text-5xl font-black text-white md:text-6xl">Hire Me</h2>
 
-          <div className="relative space-y-4">
+          <div className="relative z-10 space-y-4">
             <input className={field} name="name" value={form.name} onChange={change} placeholder="Your Name" required />
             <input className={field} type="email" name="email" value={form.email} onChange={change} placeholder="Email" required />
             <input className={field} name="subject" value={form.subject} onChange={change} placeholder="Write subject" />
@@ -61,8 +61,8 @@ export default function Contact() {
               required
             />
 
-            <button type="submit" disabled={status === "sending"} className="btn-neon inline-flex items-center gap-3 disabled:opacity-60">
-              {status === "sending" ? "Sending..." : "Submit"} <FaPaperPlane />
+            <button type="submit" disabled={status === "sending"} className="btn-neon disabled:opacity-60">
+              {status === "sending" ? "Sending..." : "Submit"}
             </button>
 
             {status === "ok" && <p className="text-accent">Thank you! Your message was sent.</p>}

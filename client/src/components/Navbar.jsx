@@ -49,7 +49,7 @@ export default function Navbar({ settings: given }) {
               </li>
             ))}
             <li>
-              <button onClick={() => go("contact")} className="rounded-full border-2 border-white px-6 py-2 font-bold text-white transition hover:bg-white hover:text-bg">
+              <button onClick={() => go("contact")} className="btn-talk">
                 Let's Talk
               </button>
             </li>
