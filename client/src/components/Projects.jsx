@@ -98,11 +98,16 @@ function Shot({ project, flip }) {
           transformPerspective: desktop ? 2400 : 1400,
           transformOrigin: desktop ? (flip ? "70% 50%" : "30% 50%") : "50% 50%",
         }}
-        className="group relative min-h-[14rem] cursor-pointer rounded-xl overflow-hidden bg-gradient-to-br from-primary/30 via-bg to-secondary/30 border border-white/20 shadow-[0_30px_70px_rgb(0_0_0/0.55)] md:hover:shadow-[0_40px_110px_rgb(var(--secondary)/0.5)] transition-shadow duration-500"
+        className={`group relative cursor-pointer rounded-xl overflow-hidden bg-gradient-to-br from-primary/30 via-bg to-secondary/30 border border-white/20 shadow-[0_30px_70px_rgb(0_0_0/0.55)] md:hover:shadow-[0_40px_110px_rgb(var(--secondary)/0.5)] transition-shadow duration-500 ${
+          project.image ? "" : "min-h-[14rem]"
+        }`}
       >
-        <div className="absolute inset-0 flex items-center justify-center font-heading text-2xl text-white/30 p-6 text-center">
-          {project.title}
-        </div>
+        {/* title shows only while there is no image */}
+        {!project.image && (
+          <div className="absolute inset-0 flex items-center justify-center font-heading text-2xl text-white/30 p-6 text-center">
+            {project.title}
+          </div>
+        )}
 
         {project.image && (
           <img
