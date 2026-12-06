@@ -63,9 +63,13 @@ export default function Contact() {
               required
             />
 
-            {/* same style as the Visit button */}
-            <div className="pb-10 pt-2">
-              <button type="submit" disabled={status === "sending"} className="visit-btn disabled:opacity-60">
+            {/* same style as the Visit button, small size */}
+            <div className="flex justify-center pb-8 pt-2">
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="visit-btn visit-btn-sm disabled:opacity-60"
+              >
                 {label.split("").map((c, i) => (
                   <span key={i} className="vl" style={{ "--i": i }}>
                     {c}
