@@ -109,99 +109,74 @@ body {
   transform: translateY(-2px);
 }
 
-/* ---------- Visit button (always animated, stronger on hover) ---------- */
+/* ---------- Visit button (neon box, letters flicker, glow under it) ---------- */
 .visit-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.95rem 2.4rem;
+  justify-content: center;
+  gap: 0.7em;
+  padding: 0.95rem 2.3rem;
   font-family: "Orbitron", sans-serif;
   font-weight: 800;
   font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
   color: rgb(var(--primary));
-  border-radius: 999px;
-  overflow: hidden;
-  isolation: isolate;
-  animation: visitPulse 2s ease-in-out infinite alternate;
-  transition: transform 0.3s, color 0.3s;
+  border: 2px solid rgb(var(--primary));
+  border-radius: 0.55rem;
+  background: rgb(var(--primary) / 0.06);
+  box-shadow: 0 0 10px rgb(var(--primary) / 0.7), 0 0 24px rgb(var(--primary) / 0.4),
+    inset 0 0 12px rgb(var(--primary) / 0.5);
+  animation: visitBorder 1.8s ease-in-out infinite alternate;
+  transition: background 0.3s, color 0.3s, transform 0.3s;
 }
 
-/* spinning gradient border (always on) */
-.visit-btn::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 160%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  background: conic-gradient(rgb(var(--primary)), rgb(var(--secondary)), rgb(var(--hot)), rgb(var(--primary)));
-  z-index: -2;
-  animation: visitSpin 3s linear infinite;
-}
-
-/* dark inside */
+/* soft glow under the button */
 .visit-btn::after {
   content: "";
   position: absolute;
-  inset: 2px;
-  border-radius: inherit;
-  background: rgb(var(--bg));
-  z-index: -1;
-  transition: background 0.3s;
+  left: 12%;
+  right: 12%;
+  bottom: -34px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(var(--primary) / 0.75), transparent 70%);
+  filter: blur(8px);
+  pointer-events: none;
+  animation: visitFloor 1.8s ease-in-out infinite alternate;
 }
 
+/* each letter fades out and in, one after another */
 .visit-btn .vl {
   display: inline-block;
-  text-shadow: 0 0 10px rgb(var(--primary) / 0.7);
-  animation: visitWave 1.6s ease-in-out infinite;
-  animation-delay: calc(var(--i) * 0.12s);
-}
-.visit-btn .visit-arrow {
-  animation: visitArrow 1.2s ease-in-out infinite;
+  text-shadow: 0 0 8px rgb(var(--primary) / 0.9);
+  animation: visitFlicker 2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.22s);
 }
 
-/* shine sweep (always on) */
-.visit-shine {
-  position: absolute;
-  top: 0;
-  left: -60%;
-  width: 40%;
-  height: 100%;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.45), transparent);
-  transform: skewX(-20deg);
-  pointer-events: none;
-  animation: visitShine 2.8s ease-in-out infinite;
-}
-
-/* ---- hover: faster, brighter, bigger ---- */
+/* hover: fills like the Hire Me button, letters stay solid */
 .visit-btn:hover {
-  color: #fff;
-  transform: translateY(-4px) scale(1.08);
-  animation: visitPulseHover 0.9s ease-in-out infinite alternate;
+  color: rgb(var(--bg));
+  background: rgb(var(--primary));
+  transform: translateY(-2px);
+  animation: none;
+  box-shadow: 0 0 26px rgb(var(--primary)), 0 0 60px rgb(var(--primary) / 0.6);
 }
-.visit-btn:hover::before { animation-duration: 1.2s; }
-.visit-btn:hover::after { background: rgb(var(--bg) / 0.9); }
 .visit-btn:hover .vl {
-  text-shadow: 0 0 16px rgb(var(--primary)), 0 0 30px rgb(var(--secondary));
-  animation-duration: 0.7s;
-  animation-delay: calc(var(--i) * 0.07s);
+  animation: none;
+  opacity: 1;
+  text-shadow: none;
 }
-.visit-btn:hover .visit-arrow { animation-duration: 0.6s; }
-.visit-btn:hover .visit-shine { animation-duration: 0.9s; }
 
-@keyframes visitSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-@keyframes visitWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-@keyframes visitArrow { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
-@keyframes visitShine { 0% { left: -60%; } 60%, 100% { left: 130%; } }
-@keyframes visitPulse {
-  from { box-shadow: 0 0 10px rgb(var(--primary) / 0.4), 0 0 24px rgb(var(--secondary) / 0.3); }
-  to   { box-shadow: 0 0 20px rgb(var(--primary) / 0.8), 0 0 50px rgb(var(--secondary) / 0.55); }
+@keyframes visitFlicker {
+  0%, 50%, 100% { opacity: 1; }
+  68% { opacity: 0.12; }
+  84% { opacity: 0.7; }
 }
-@keyframes visitPulseHover {
-  from { box-shadow: 0 0 22px rgb(var(--primary)), 0 0 55px rgb(var(--secondary) / 0.7), 0 0 90px rgb(var(--hot) / 0.4); }
-  to   { box-shadow: 0 0 34px rgb(var(--primary)), 0 0 80px rgb(var(--secondary)), 0 0 120px rgb(var(--hot) / 0.6); }
+@keyframes visitBorder {
+  from { box-shadow: 0 0 8px rgb(var(--primary) / 0.5), 0 0 18px rgb(var(--primary) / 0.3), inset 0 0 10px rgb(var(--primary) / 0.35); }
+  to   { box-shadow: 0 0 14px rgb(var(--primary) / 0.9), 0 0 32px rgb(var(--primary) / 0.55), inset 0 0 16px rgb(var(--primary) / 0.6); }
+}
+@keyframes visitFloor {
+  from { opacity: 0.5; transform: scaleX(0.85); }
+  to   { opacity: 1; transform: scaleX(1.05); }
 }

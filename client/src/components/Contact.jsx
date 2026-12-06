@@ -26,6 +26,8 @@ export default function Contact() {
   const field =
     "w-full rounded-xl border border-white/10 bg-white/10 px-5 py-4 text-white placeholder-white/60 outline-none backdrop-blur-sm transition focus:border-white/40 focus:bg-white/15";
 
+  const label = status === "sending" ? "Sending" : "Submit";
+
   return (
     <section id="contact" className="contact-bg relative overflow-hidden px-5 py-24 md:px-8">
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 rounded-[2rem] border border-white/10 bg-white/[0.03] p-4 md:p-8 lg:grid-cols-2">
@@ -61,9 +63,16 @@ export default function Contact() {
               required
             />
 
-            <button type="submit" disabled={status === "sending"} className="btn-neon disabled:opacity-60">
-              {status === "sending" ? "Sending..." : "Submit"}
-            </button>
+            {/* same style as the Visit button */}
+            <div className="pb-10 pt-2">
+              <button type="submit" disabled={status === "sending"} className="visit-btn disabled:opacity-60">
+                {label.split("").map((c, i) => (
+                  <span key={i} className="vl" style={{ "--i": i }}>
+                    {c}
+                  </span>
+                ))}
+              </button>
+            </div>
 
             {status === "ok" && <p className="text-accent">Thank you! Your message was sent.</p>}
             {status === "error" && <p className="text-hot">Could not send. Please try again.</p>}
