@@ -68,7 +68,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="visit-btn visit-btn-sm disabled:opacity-60"
+                className="visit-btn visit-btn-sm visit-btn-lite disabled:opacity-60"
               >
                 {label.split("").map((c, i) => (
                   <span key={i} className="vl" style={{ "--i": i }}>
