@@ -37,7 +37,7 @@ export default function Navbar({ settings: given }) {
       <header className="fixed inset-x-0 top-0 z-40 bg-bg/60 backdrop-blur-md">
         <nav className="mx-auto flex max-w-[88rem] items-center justify-between px-5 py-4 md:px-8">
           <button onClick={() => go("home")} className="font-neon text-2xl font-black tracking-[0.3em] text-white">
-            FITSUM<span className="text-primary">.</span>
+            Fitse<span className="text-primary">.</span>
           </button>
 
           <ul className="hidden items-center gap-9 md:flex">
