@@ -232,3 +232,10 @@ body {
   from { box-shadow: 0 0 8px rgb(255 45 135 / 0.45), 0 0 18px rgb(162 28 240 / 0.3), inset 0 0 10px rgb(162 28 240 / 0.25); }
   to   { box-shadow: 0 0 16px rgb(255 45 135 / 0.9), 0 0 34px rgb(162 28 240 / 0.6), inset 0 0 16px rgb(162 28 240 / 0.45); }
 }
+/* Submit button: bigger on hover and on click */
+.visit-btn.visit-btn-lite:hover {
+  transform: translateY(-3px) scale(1.15);
+}
+.visit-btn.visit-btn-lite:active {
+  transform: scale(1.2);
+}
